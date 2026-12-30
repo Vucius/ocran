@@ -199,12 +199,13 @@ build_ruby() {
   # in extmk.rb; we already exclude -test- in EXCLUDED_EXTS above.
   make -j"$JOBS" RUBY_EXP= yes_cross_compiling= "$librubya"
   add_import_shim "$librubya"
-  make -j"$JOBS" RUBY_EXP= yes_cross_compiling=
-  # rbinstall copies the DLL import library, which a static build has none
-  # of; give it the static archive (it is not part of the runtime).
+  # Ruby 4.1's mkmf links conftest with $(LIBRUBYARG) (-l<RUBY_SO_NAME>) even
+  # during extmk, and rbinstall copies $(LIBRUBY) (the DLL import library, which
+  # a static build has none of); provide the static archive under that name now.
   librubyimp=$(printf 'print-libruby:\n\t@echo $(LIBRUBY)\n' |
     make -s -f GNUmakefile -f - print-libruby 2>/dev/null | tail -1)
-  [ -f "$librubyimp" ] || cp "$librubya" "$librubyimp"
+  [ "$librubyimp" = "$librubya" ] || cp "$librubya" "$librubyimp"
+  make -j"$JOBS" RUBY_EXP= yes_cross_compiling=
   rm -rf "$OUT" && mkdir -p "$OUT"
   make install-nodoc RUBY_EXP= yes_cross_compiling= DESTDIR="$OUT/stage"
 }

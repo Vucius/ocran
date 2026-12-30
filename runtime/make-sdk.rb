@@ -34,7 +34,12 @@ cmd = Dir.chdir(build) do
   out = IO.popen(["make", "-f", "exts.mk", "-n", "RUBY_EXP=", "MAINOBJ=ocran_main.o",
                   "EXTENCS=enc/encinit.o enc/libenc.a enc/libtrans.a", program,
                   err: File::NULL], &:read)
-  out.lines.grep(/-o #{Regexp.escape(program)}\s*$/).last or abort "no link command for #{program} in dry run"
+  # Ruby 4.1 wraps $(PROGRAM)'s recipe in `if test -z ""; then rm ... && echo ... && $(CC) ... -o ruby && { ...; }; fi`.
+  out.gsub(/\\\r?\n/, " ")
+     .split(/\r?\n|\s*&&\s*/)
+     .map { |s| s.strip.sub(/\Aif\b.*?;\s*then\s+/, "") }
+     .grep(/-o\s+#{Regexp.escape(program)}\s*\z/)
+     .last or abort "no link command for #{program} in dry run\n#{out.lines.last(20).join}"
 end
 args = Shellwords.split(cmd)
 
