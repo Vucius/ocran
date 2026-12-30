@@ -96,7 +96,7 @@ build_openssl() {
 
 # Bundled gems' extensions are linked as shared objects even in a static
 # build; they are added back through the static gem-extension step.
-EXCLUDED_EXTS=-test-/*,readline,nkf,bigdecimal,bigdecimal-*,debug,debug-*,fiddle,fiddle-*,prism,prism-*,racc,racc-*,rbs,rbs-*,win32ole,win32ole-*,syslog,syslog-*
+EXCLUDED_EXTS=-test-,-test-/*,readline,nkf,nkf-*,bigdecimal,bigdecimal-*,debug,debug-*,fiddle,fiddle-*,prism,prism-*,racc,racc-*,rbs,rbs-*,win32ole,win32ole-*,syslog,syslog-*
 
 build_ruby() {
   fetch ruby
@@ -120,9 +120,12 @@ build_ruby() {
     CFLAGS="$CFLAGS_COMMON" \
     LDFLAGS="-static" \
     ac_cv_func_crypt_r=no # musl declares struct crypt_data only for _GNU_SOURCE
-  make -j"$JOBS"
+  # yes_cross_compiling= : Ruby 4.1's common.mk appends --without-ext=-test-
+  # to configure-ext.mk when cross-compiling, which overrides --with-out-ext
+  # in extmk.rb; we already exclude -test- in EXCLUDED_EXTS above.
+  make -j"$JOBS" yes_cross_compiling=
   rm -rf "$OUT" && mkdir -p "$OUT"
-  make install-nodoc DESTDIR="$OUT/stage"
+  make install-nodoc yes_cross_compiling= DESTDIR="$OUT/stage"
   # DESTDIR keeps the prefix; the runtime directory has no prefix.
   mv "$OUT/stage/ocran-runtime"/* "$OUT/stage/" && rmdir "$OUT/stage/ocran-runtime"
 }

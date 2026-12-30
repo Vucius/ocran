@@ -96,7 +96,7 @@ build_openssl() {
 
 # Bundled gems' extensions are linked as DLLs even in a static build; they
 # are added back through the static gem-extension linking step instead.
-EXCLUDED_EXTS=readline,pty,syslog,nkf,bigdecimal,bigdecimal-*,debug,debug-*,fiddle,fiddle-*,prism,prism-*,racc,racc-*,rbs,rbs-*,win32ole,win32ole-*
+EXCLUDED_EXTS=-test-,-test-/*,readline,pty,syslog,syslog-*,nkf,nkf-*,bigdecimal,bigdecimal-*,debug,debug-*,fiddle,fiddle-*,prism,prism-*,racc,racc-*,rbs,rbs-*,win32ole,win32ole-*
 
 # Extensions are compiled as if libruby were a DLL: they reach Ruby's
 # globals (rb_cObject, rb_eArgError, ...), and some functions, through
@@ -194,16 +194,19 @@ build_ruby() {
   # its API dllimport, which a static link cannot resolve.
   librubya=$(printf 'print-librubya:\n\t@echo $(LIBRUBY_A)\n' |
     make -s -f GNUmakefile -f - print-librubya 2>/dev/null | tail -1)
-  make -j"$JOBS" RUBY_EXP= "$librubya"
+  # yes_cross_compiling= : Ruby 4.1's common.mk appends --without-ext=-test-
+  # to configure-ext.mk when cross-compiling, which overrides --with-out-ext
+  # in extmk.rb; we already exclude -test- in EXCLUDED_EXTS above.
+  make -j"$JOBS" RUBY_EXP= yes_cross_compiling= "$librubya"
   add_import_shim "$librubya"
-  make -j"$JOBS" RUBY_EXP=
+  make -j"$JOBS" RUBY_EXP= yes_cross_compiling=
   # rbinstall copies the DLL import library, which a static build has none
   # of; give it the static archive (it is not part of the runtime).
   librubyimp=$(printf 'print-libruby:\n\t@echo $(LIBRUBY)\n' |
     make -s -f GNUmakefile -f - print-libruby 2>/dev/null | tail -1)
   [ -f "$librubyimp" ] || cp "$librubya" "$librubyimp"
   rm -rf "$OUT" && mkdir -p "$OUT"
-  make install-nodoc RUBY_EXP= DESTDIR="$OUT/stage"
+  make install-nodoc RUBY_EXP= yes_cross_compiling= DESTDIR="$OUT/stage"
 }
 
 # Gems bundled with Ruby whose C extensions Ruby's build would only link

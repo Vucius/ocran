@@ -90,7 +90,7 @@ build_openssl() {
   make install_dev
 }
 
-EXCLUDED_EXTS=-test-/*,readline,nkf,bigdecimal,bigdecimal-*,debug,debug-*,fiddle,fiddle-*,prism,prism-*,racc,racc-*,rbs,rbs-*,win32ole,win32ole-*,syslog,syslog-*
+EXCLUDED_EXTS=-test-,-test-/*,readline,nkf,nkf-*,bigdecimal,bigdecimal-*,debug,debug-*,fiddle,fiddle-*,prism,prism-*,racc,racc-*,rbs,rbs-*,win32ole,win32ole-*,syslog,syslog-*
 
 build_ruby() {
   fetch ruby
