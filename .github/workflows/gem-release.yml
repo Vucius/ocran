@@ -44,7 +44,7 @@ jobs:
 
       - uses: ruby/setup-ruby-pkgs@2233d39c1315c667a2970436418b520a6300124e # v1.33.5
         with:
-          ruby-version: '4.0'
+          ruby-version: '4.1'
           bundler-cache: true
           mingw: "fox swig"
           apt-get: "xz-utils gcc xpra xserver-xorg-video-dummy libxrandr-dev libfox-1.6-dev swig"
@@ -86,9 +86,9 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: ruby/setup-ruby@14594264cd68ce8a2345dd349bc3d138a4ef85c8 # v1.327.0
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
         with:
-          ruby-version: '4.0'
+          ruby-version: '4.1'
           # No bundler-cache: gem build reads only the gemspec, and installing
           # the Gemfile would compile fxruby, which needs libfox-1.6-dev.
 
@@ -176,9 +176,9 @@ jobs:
           path: runtimes
           merge-multiple: true
 
-      - uses: ruby/setup-ruby@14594264cd68ce8a2345dd349bc3d138a4ef85c8 # v1.327.0
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
         with:
-          ruby-version: '4.0'
+          ruby-version: '4.1'
 
       # Signed build provenance for every gem, before it is published: the
       # same files go to the GitHub release and to rubygems.org, so a gem

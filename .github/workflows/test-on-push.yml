@@ -67,14 +67,12 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        os: [macos-15-intel]
+        os: [macos-15]
         ruby: ['3.3', '3.4', '4.0', '4.1']
     runs-on: ${{ matrix.os }}
     env:
-      # Homebrew dropped Intel x86_64 binary bottles in September 2026, so
-      # `brew install fox swig` compiles the FOX/X11 stack from source and
-      # exceeds GitHub's 6h job timeout; GUI packaging is covered on Linux and
-      # Windows.
+      # Skip FOX/XQuartz GUI group on macOS CI to avoid lengthy XQuartz/X11
+      # setup; GUI packaging is covered on Linux and Windows.
       BUNDLE_WITHOUT: gui
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -116,7 +114,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        os: [ macos-15-intel ]
+        os: [ macos-15 ]
         ruby: [ '3.3', '3.4', '4.0', '4.1' ]
     runs-on: ${{ matrix.os }}
     steps:

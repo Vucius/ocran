@@ -3,7 +3,7 @@
 # every extension and its C library linked in; the executable links only
 # what every Mac has (libSystem, libiconv, CoreFoundation). Native build
 # on macOS with clang (Xcode or the Command Line Tools) and a host Ruby
-# 4.0 as baseruby. Every source tarball is checked against
+# 4.1 as baseruby. Every source tarball is checked against
 # runtime/sources.lock.
 #
 #   runtime/macos/build-runtime.sh [build-dir]
@@ -90,7 +90,7 @@ build_openssl() {
   make install_dev
 }
 
-EXCLUDED_EXTS=-test-/*,readline,nkf,bigdecimal,bigdecimal-*,debug,debug-*,fiddle,fiddle-*,racc,racc-*,rbs,rbs-*,win32ole,win32ole-*,syslog,syslog-*
+EXCLUDED_EXTS=-test-/*,readline,nkf,bigdecimal,bigdecimal-*,debug,debug-*,fiddle,fiddle-*,prism,prism-*,racc,racc-*,rbs,rbs-*,win32ole,win32ole-*,syslog,syslog-*
 
 build_ruby() {
   fetch ruby
@@ -137,7 +137,13 @@ build_gemexts() {
     gemsroot=$(ls -d "$OUT"/stage/lib/ruby/gems/*)
     rm -rf "$gemsroot/gems/$name" && mkdir -p "$gemsroot/gems/$name"
     cp -R "$gemdir/lib" "$gemsroot/gems/$name/lib"
-    cp "$gemdir/$name.gemspec" "$gemsroot/specifications/"
+    if [ -f "$gemdir/$name.gemspec" ]; then
+      cp "$gemdir/$name.gemspec" "$gemsroot/specifications/"
+    elif [ -f "$WORK/ruby/.bundle/specifications/$name.gemspec" ]; then
+      cp "$WORK/ruby/.bundle/specifications/$name.gemspec" "$gemsroot/specifications/"
+    else
+      cp "$gemdir/$gem.gemspec" "$gemsroot/specifications/$name.gemspec"
+    fi
   done
 }
 

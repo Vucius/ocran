@@ -28,9 +28,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     # Debian 13: Ubuntu does not package the UCRT MinGW cross compiler. The
-    # official image also brings Ruby 4.0.7, the cross build's baseruby.
+    # official image also brings Ruby 4.1.0, the cross build's baseruby.
     container:
-      image: ruby:4.0.7-trixie@sha256:d907e08a8558207d221f257afe1bfc3e274a12bac035d8bbc9049b01b5364140
+      image: ruby:4.1.0-trixie
     defaults:
       run:
         shell: bash
@@ -112,9 +112,9 @@ jobs:
 
       # Also puts MSYS2's gcc on PATH, for building gem extensions here.
       - name: Set up Ruby
-        uses: ruby/setup-ruby@14594264cd68ce8a2345dd349bc3d138a4ef85c8 # v1.327.0
+        uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
         with:
-          ruby-version: '4.0'
+          ruby-version: '4.1'
 
       - name: Download the runtime
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0

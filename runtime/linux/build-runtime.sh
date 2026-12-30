@@ -96,7 +96,7 @@ build_openssl() {
 
 # Bundled gems' extensions are linked as shared objects even in a static
 # build; they are added back through the static gem-extension step.
-EXCLUDED_EXTS=-test-/*,readline,nkf,bigdecimal,bigdecimal-*,debug,debug-*,fiddle,fiddle-*,racc,racc-*,rbs,rbs-*,win32ole,win32ole-*,syslog,syslog-*
+EXCLUDED_EXTS=-test-/*,readline,nkf,bigdecimal,bigdecimal-*,debug,debug-*,fiddle,fiddle-*,prism,prism-*,racc,racc-*,rbs,rbs-*,win32ole,win32ole-*,syslog,syslog-*
 
 build_ruby() {
   fetch ruby
@@ -144,7 +144,13 @@ build_gemexts() {
     gemsroot=$(ls -d "$OUT"/stage/lib/ruby/gems/*)
     rm -rf "$gemsroot/gems/$name" && mkdir -p "$gemsroot/gems/$name"
     cp -a "$gemdir/lib" "$gemsroot/gems/$name/lib"
-    cp "$gemdir/$name.gemspec" "$gemsroot/specifications/"
+    if [ -f "$gemdir/$name.gemspec" ]; then
+      cp "$gemdir/$name.gemspec" "$gemsroot/specifications/"
+    elif [ -f "$WORK/ruby/.bundle/specifications/$name.gemspec" ]; then
+      cp "$WORK/ruby/.bundle/specifications/$name.gemspec" "$gemsroot/specifications/"
+    else
+      cp "$gemdir/$gem.gemspec" "$gemsroot/specifications/$name.gemspec"
+    fi
   done
 }
 

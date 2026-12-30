@@ -125,9 +125,9 @@ the archive and for the runtime executable in it. It records which
 workflow, at which commit of this repository, built that exact file:
 
 ```
-gh attestation verify ocran-runtime-4.0.7-x64-mingw-ucrt.zip -R Largo/ocran
-Expand-Archive ocran-runtime-4.0.7-x64-mingw-ucrt.zip .
-gh attestation verify ocran-runtime-4.0.7-x64-mingw-ucrt/ocran-runtime.exe -R Largo/ocran
+gh attestation verify ocran-runtime-4.1.0-x64-mingw-ucrt.zip -R Largo/ocran
+Expand-Archive ocran-runtime-4.1.0-x64-mingw-ucrt.zip .
+gh attestation verify ocran-runtime-4.1.0-x64-mingw-ucrt/ocran-runtime.exe -R Largo/ocran
 ```
 
 An attestation says where a runtime was built, not that its sources are
@@ -175,7 +175,7 @@ for it.
 ### macOS
 
 ```
-runtime/macos/build-runtime.sh [build-dir]    # on a Mac: clang, make, a Ruby 4.0
+runtime/macos/build-runtime.sh [build-dir]    # on a Mac: clang, make, a Ruby 4.1
 ```
 
 A native build with clang, the same sources and steps; the host Ruby poses
