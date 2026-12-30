@@ -180,6 +180,7 @@ build_ruby() {
     NM=$HOST-nm WINDRES=$HOST-windres STRIP=$HOST-strip \
     --prefix=/ocran-runtime \
     --with-baseruby="$(command -v ruby)" \
+    --without-git \
     --disable-shared --with-static-linked-ext \
     --disable-install-doc --without-gmp --disable-jit-support \
     --with-opt-dir="$DEPS" --with-openssl-dir="$DEPS" \
