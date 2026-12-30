@@ -172,7 +172,10 @@ build_ruby() {
   cd "$WORK/ruby-build"
   # --host=...mingw32 with the UCRT compiler: configure detects UCRT itself
   # (RUBY_PLATFORM x64-mingw-ucrt), but does not know the ucrt triplet.
-  "$WORK/ruby/configure" --host=x86_64-w64-mingw32 --target=x86_64-w64-mingw32 \
+  # Pass --build explicitly so Ruby 4.1's configure sees cross_compiling=yes
+  # early (for build-tool/dump_ast), and invoke configure via a relative path
+  # because tool/dump_ast.mkmf.rb computes relative_path_from("build-tool").
+  ../ruby/configure --host=x86_64-w64-mingw32 --build="$(uname -m)-pc-linux-gnu" --target=x86_64-w64-mingw32 \
     CC=$HOST-gcc CXX=$HOST-g++ AR=$HOST-ar RANLIB=$HOST-ranlib \
     NM=$HOST-nm WINDRES=$HOST-windres STRIP=$HOST-strip \
     --prefix=/ocran-runtime \

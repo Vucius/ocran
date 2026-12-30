@@ -99,7 +99,7 @@ build_ruby() {
   done
   rm -rf "$WORK/ruby-build" && mkdir -p "$WORK/ruby-build"
   cd "$WORK/ruby-build"
-  "$WORK/ruby/configure" --prefix=/ocran-runtime \
+  ../ruby/configure --prefix=/ocran-runtime \
     --with-baseruby="$(command -v ruby)" \
     --disable-shared --with-static-linked-ext \
     --disable-install-doc --without-gmp --disable-jit-support \

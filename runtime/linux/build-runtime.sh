@@ -105,7 +105,10 @@ build_ruby() {
   done
   rm -rf "$WORK/ruby-build" && mkdir -p "$WORK/ruby-build"
   cd "$WORK/ruby-build"
-  "$WORK/ruby/configure" --host=$HOST --build="$(uname -m)-pc-linux-gnu" \
+  # Invoke configure via a relative path: Ruby 4.1's tool/dump_ast.mkmf.rb
+  # computes src.parent.relative_path_from("build-tool"), which fails with
+  # ArgumentError when srcdir is an absolute path.
+  ../ruby/configure --host=$HOST --build="$(uname -m)-pc-linux-gnu" \
     CC=musl-gcc AR=ar RANLIB=ranlib NM=nm STRIP=strip \
     --prefix=/ocran-runtime \
     --with-baseruby="$(command -v ruby)" \
