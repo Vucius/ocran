@@ -12,6 +12,11 @@ on:
     branches: ['**']
     paths:
       - 'runtime/**'
+      # Smoke apps use the same dependency collection as ordinary builds.
+      - 'lib/ocran/direction.rb'
+      - 'lib/ocran/gem_spec_queryable.rb'
+      - 'lib/ocran/runner.rb'
+      - 'lib/ocran/runtime_environment.rb'
       - 'lib/ocran/static_runtime/**'
       - 'lib/ocran/static_runtime_builder.rb'
       - 'lib/ocran/runtime_sdk.rb'

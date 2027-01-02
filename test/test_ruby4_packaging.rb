@@ -120,7 +120,7 @@ class TestRuby4Packaging < Minitest::Test
         Bundler.with_original_env do
           Open3.capture2e(
             { "PATH" => "C:\\Windows\\system32;C:\\Windows", "OCRAN_PROBE_RUNTIME" => "1" },
-            "cmd", "/c", File.basename(launcher),
+            "cmd", "/d", "/c", ".\\#{File.basename(launcher)}",
             chdir: out_dir
           )
         end
@@ -188,7 +188,7 @@ class TestRuby4Packaging < Minitest::Test
         Bundler.with_original_env do
           Open3.capture2e(
             { "PATH" => "C:\\Windows\\system32;C:\\Windows", "RUBY_BOX" => nil, "OCRAN_BOX_RUNTIME" => "1" },
-            "cmd", "/c", File.basename(launcher),
+            "cmd", "/d", "/c", ".\\#{File.basename(launcher)}",
             chdir: out_dir
           )
         end

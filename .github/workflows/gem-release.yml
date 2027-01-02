@@ -33,8 +33,8 @@ jobs:
       matrix:
         include:
           - os: windows-latest   # x64-mingw-ucrt
-          - os: ubuntu-latest    # x86_64-linux
-          - os: macos-latest     # arm64-darwin  (Apple Silicon)
+          - os: ubuntu-24.04     # x86_64-linux, xpra for GUI tests
+          - os: macos-15         # arm64-darwin  (Apple Silicon)
           - os: macos-15-intel         # x86_64-darwin (Intel)
 
     runs-on: ${{ matrix.os }}
@@ -65,7 +65,7 @@ jobs:
 
       - name: Build stubs and run tests
         env:
-          # Preserve macOS 14 compatibility for released arm64 stubs when built on newer macos-latest runners.
+          # Preserve macOS 14 compatibility for stubs built on macOS 15.
           MACOSX_DEPLOYMENT_TARGET: "14.0"
         run: |
           bundle exec rake build

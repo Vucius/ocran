@@ -12,6 +12,10 @@ on:
   # already tested on push; the job conditions below skip their PR runs.
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
   run-tests-linux:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
@@ -35,6 +39,23 @@ jobs:
           # runners do not have, and every cache hit restored them.
           cache-version: 1
           apt-get: "xz-utils gcc xpra xserver-xorg-video-dummy libxrandr-dev libfox-1.6-dev swig"
+
+      - &check-ruby4
+        name: Check Ruby 4 packaging prerequisites
+        if: startsWith(matrix.ruby, '4.')
+        shell: bash
+        env:
+          EXPECTED_RUBY: ${{ matrix.ruby }}
+        run: |
+          bundle exec ruby -e '
+            puts RUBY_DESCRIPTION, "RubyGems #{Gem::VERSION}"
+            abort "Wrong Ruby version" unless RUBY_VERSION.start_with?(ENV.fetch("EXPECTED_RUBY") + ".")
+            abort "Ruby::Box test would skip" unless defined?(::Ruby::Box)
+            if ENV.fetch("EXPECTED_RUBY") == "4.1"
+              abort "Ruby::Prism test would skip" unless defined?(::Ruby::Prism)
+              abort "ABI gemspec test would skip" unless Gem.respond_to?(:ruby_abi)
+            end
+          '
 
       - name: Start xpra to enable GLX
         run: |
@@ -63,18 +84,18 @@ jobs:
 
   run-tests-macos:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
-    strategy:
+    strategy: &macos-strategy
       fail-fast: false
       max-parallel: 2
       matrix:
         os: [macos-15]
-        ruby: ['3.3', '3.4', '4.0', '4.1']
+        ruby: ['4.1', '4.0', '3.4', '3.3']
     runs-on: ${{ matrix.os }}
     env:
       # Skip FOX/XQuartz GUI group on macOS CI to avoid lengthy XQuartz/X11
       # setup; GUI packaging is covered on Linux and Windows.
       BUNDLE_WITHOUT: gui
-    steps:
+    steps: &macos-build
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
@@ -85,6 +106,8 @@ jobs:
           # under vendor/bundle: its binstubs call `ruby3.3`, which the
           # runners do not have, and every cache hit restored them.
           cache-version: 1
+
+      - *check-ruby4
 
       - name: Ensure xz is available
         run: command -v xz || brew install xz
@@ -110,14 +133,9 @@ jobs:
 
   test-macos-portability:
     needs: run-tests-macos
-    strategy:
-      fail-fast: false
-      max-parallel: 2
-      matrix:
-        os: [ macos-15 ]
-        ruby: [ '3.3', '3.4', '4.0', '4.1' ]
+    strategy: *macos-strategy
     runs-on: ${{ matrix.os }}
-    steps:
+    steps: &macos-portability
       - name: Download packed binary
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
@@ -128,11 +146,33 @@ jobs:
           chmod +x zlib_packed
           ./zlib_packed
 
+  # Keep the Intel release target independent of arm64 runner availability.
+  run-tests-macos-intel:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    strategy: &intel-strategy
+      matrix:
+        os: [macos-15-intel]
+        ruby: ['4.1']
+    runs-on: ${{ matrix.os }}
+    env:
+      BUNDLE_WITHOUT: gui
+    steps: *macos-build
+
+  test-macos-intel-portability:
+    needs: run-tests-macos-intel
+    strategy: *intel-strategy
+    runs-on: ${{ matrix.os }}
+    steps: *macos-portability
+
   # --spinel against the real compiler: Spinel is built from source (a few
   # minutes, cached by its revision) and the end-to-end test compiles the
   # fixture and runs the binary. The other jobs skip that test because the
   # runners have no Spinel.
   test-spinel:
+    strategy: &integration-strategy
+      fail-fast: false
+      matrix:
+        ruby: ['3.4', '4.1']
     runs-on: ubuntu-latest
     env:
       # Nothing here is GUI; without the group the job does not need the FOX
@@ -144,7 +184,7 @@ jobs:
 
       - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
         with:
-          ruby-version: '3.4'
+          ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
           cache-version: 1
 
@@ -184,6 +224,7 @@ jobs:
   # from the ruby_wasm gem, and the exports run under Node. The other jobs
   # skip those tests because they have no ruby_wasm.
   test-wasm:
+    strategy: *integration-strategy
     runs-on: ubuntu-latest
     env:
       # Nothing here is GUI; without the group the job does not need the FOX
@@ -195,7 +236,7 @@ jobs:
 
       - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
         with:
-          ruby-version: '3.4'
+          ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
           cache-version: 1
 
@@ -207,10 +248,12 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/.cache/ocran/npm
-          key: ocran-npm-${{ hashFiles('lib/ocran/wasm_builder.rb') }}
+          key: ocran-npm-${{ matrix.ruby }}-${{ hashFiles('lib/ocran/wasm_builder.rb') }}
 
       - name: Install ruby_wasm
-        run: gem install ruby_wasm --no-document
+        run: |
+          gem install ruby_wasm --version '>= 2.11.1' --no-document
+          command -v rbwasm
 
       - name: Run the WebAssembly export tests
         run: bundle exec ruby -Ilib:test test/test_wasm_export.rb --verbose
@@ -254,7 +297,7 @@ jobs:
 
   run-tests-windows:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
-    strategy:
+    strategy: &windows-strategy
       fail-fast: false
       matrix:
         os: [ windows-latest ]
@@ -306,6 +349,8 @@ jobs:
 
       - name: Install bundle
         run: bundle install
+
+      - *check-ruby4
 
       # - name: Install Tcl/Tk MSYS2 packages
       #   shell: pwsh
@@ -391,11 +436,7 @@ jobs:
 
   test-windows-portability:
     needs: run-tests-windows
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ windows-latest ]
-        ruby: [ '3.3', '3.4', '4.0', '4.1' ]
+    strategy: *windows-strategy
     runs-on: ${{ matrix.os }}
     steps:
       - name: Download packed binary

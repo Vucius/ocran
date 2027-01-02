@@ -786,7 +786,7 @@ jobs:
         include:
           - os: windows-latest   # x86-64 Windows .exe
           - os: ubuntu-22.04     # x86-64 Linux; oldest runner = widest glibc compatibility
-          - os: macos-14         # Apple Silicon macOS
+          - os: macos-15         # Apple Silicon macOS
           - os: macos-15-intel   # Intel macOS
     runs-on: ${{ matrix.os }}
     steps:
@@ -815,9 +815,8 @@ Notes:
 * Pick the **oldest** `ubuntu-*` runner GitHub offers for the Linux build so
   the binary runs on as many distributions as possible (see
   [Linux binary portability](#linux-binary-portability-glibc)).
-* On macOS, each architecture needs its own build: `macos-14` (and newer
-  numbered ARM runners) produce Apple Silicon binaries, `macos-15-intel`
-  produces Intel binaries.
+* Build separately for each macOS architecture. Use `macos-15` for Apple
+  Silicon and `macos-15-intel` for Intel.
 * Swap the `ocran` invocation for `--output-dir`, `--output-zip`,
   `--macosx-bundle`, or `--innosetup` depending on how you want to ship
   (see [Recommended usage](#recommended-usage)).

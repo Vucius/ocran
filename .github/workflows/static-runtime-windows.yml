@@ -12,6 +12,11 @@ on:
     branches: ['**']
     paths:
       - 'runtime/**'
+      # Smoke apps use the same dependency collection as ordinary builds.
+      - 'lib/ocran/direction.rb'
+      - 'lib/ocran/gem_spec_queryable.rb'
+      - 'lib/ocran/runner.rb'
+      - 'lib/ocran/runtime_environment.rb'
       - 'lib/ocran/static_runtime/**'
       - 'lib/ocran/static_runtime_builder.rb'
       - 'lib/ocran/runtime_sdk.rb'
@@ -30,7 +35,7 @@ jobs:
     # Debian 13: Ubuntu does not package the UCRT MinGW cross compiler. The
     # official image also brings Ruby 4.1.0, the cross build's baseruby.
     container:
-      image: ruby:4.1.0-trixie
+      image: ruby:4.1.0-trixie@sha256:1708bf09b91141da03e853d11e20610753a2f9619c7fe2664b7b15c9b69ac3e2
     defaults:
       run:
         shell: bash
